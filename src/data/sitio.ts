@@ -10,7 +10,7 @@ export const marca = {
 };
 
 export const redes = {
-  whatsapp: 'https://wa.me/573138615047',
+  whatsapp: 'https://wa.me/573010501235',
   instagram: 'https://www.instagram.com/urborn_',
   tiktok: 'https://www.tiktok.com/@urborndesign',
 };
