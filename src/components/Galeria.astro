@@ -1,0 +1,195 @@
+---
+import { getImage } from 'astro:assets';
+import FotoPrenda from './FotoPrenda.astro';
+import { galeria } from '../data/galeria';
+
+const lugar = (p: (typeof galeria.piezas)[number]) =>
+  [
+    `--col-m:${p.movil[0]}`,
+    `--fila-m:${p.movil[1]}`,
+    `--filas-m:${p.movil[2]}`,
+    `--col-d:${p.escritorio[0]}`,
+    `--fila-d:${p.escritorio[1]}`,
+    `--filas-d:${p.escritorio[2]}`,
+  ].join(';');
+
+// Una columna mide ~25vw en computador y ~50vw en celular; si la foto se recorta por los lados
+// se dibuja más ancha que la celda y hay que pedirla más grande.
+const tamanos = (ancho = 1) => `(min-width: 44rem) ${Math.ceil(25 * ancho)}vw, ${Math.ceil(50 * ancho)}vw`;
+
+const video = galeria.piezas.find((p) => p.tipo === 'video');
+const poster = video ? await getImage({ src: video.poster, width: 720, format: 'webp', quality: 85 }) : undefined;
+---
+
+<section class="galeria" id="lookbook" aria-labelledby="titulo-galeria">
+  <h2 class="titulo" id="titulo-galeria" data-revelar="mascara"><span>{galeria.titulo}</span></h2>
+
+  <ul class="rejilla">
+    {
+      galeria.piezas.map((pieza) => (
+        <li class="pieza" style={lugar(pieza)}>
+          {pieza.tipo === 'video' ? (
+            <>
+              <video
+                src={pieza.src}
+                poster={poster?.src}
+                width="1080"
+                height="1920"
+                muted
+                loop
+                playsinline
+                preload="none"
+                aria-label={pieza.alt}
+                data-video
+              />
+              <button class="pausa" type="button" aria-label="Pausar video" data-pausa hidden>
+                <svg class="icono-pausa" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+                </svg>
+                <svg class="icono-play" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M8 5.5v13l10.5-6.5z" />
+                </svg>
+              </button>
+            </>
+          ) : (
+            <FotoPrenda
+              src={pieza.imagen}
+              alt={pieza.alt}
+              widths={[400, 600, 800, 1000, 1290]}
+              sizes={tamanos(pieza.ancho)}
+              loading="lazy"
+            />
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  // El video arranca solo cuando se ve (y se pausa al salir) para no gastar datos ni batería.
+  // Si la persona lo pausa, se queda pausado; con "reducir movimiento" no arranca solo.
+  const video = document.querySelector<HTMLVideoElement>('[data-video]');
+  const boton = document.querySelector<HTMLButtonElement>('[data-pausa]');
+
+  if (video && boton) {
+    let pausadoAMano = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const pintar = () => {
+      boton.dataset.estado = video.paused ? 'pausado' : 'sonando';
+      boton.setAttribute('aria-label', video.paused ? 'Reproducir video' : 'Pausar video');
+    };
+
+    video.addEventListener('play', pintar);
+    video.addEventListener('pause', pintar);
+    boton.hidden = false;
+    pintar();
+
+    boton.addEventListener('click', () => {
+      pausadoAMano = !video.paused;
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        ([entrada]) => {
+          if (entrada.isIntersecting && !pausadoAMano) video.play().catch(() => {});
+          else if (!entrada.isIntersecting) video.pause();
+        },
+        { threshold: 0.25 },
+      ).observe(video);
+    }
+  }
+</script>
+
+<style>
+  .galeria {
+    container-type: inline-size;
+    background: var(--negro);
+    padding-top: clamp(1.75rem, 4vw, 4rem);
+  }
+
+  h2 {
+    padding-inline: var(--margen);
+    margin-bottom: clamp(0.6rem, 1.4vw, 1.5rem);
+    font-size: var(--t-titulo);
+  }
+
+  /*
+   * Mosaico de lado a lado en 2 columnas (celular) o 4 (computador). Cada fila mide el 35% del
+   * ancho de una columna y cada pieza ocupa 4 o 5 filas según su proporción (ver data/galeria.ts),
+   * así casi no se recortan y las columnas terminan parejas.
+   */
+  .rejilla {
+    --columnas: 2;
+    --hueco: clamp(0.25rem, 0.6vw, 0.5rem);
+    --ancho-columna: calc((100vw - (var(--columnas) - 1) * var(--hueco)) / var(--columnas));
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), 1fr);
+    grid-auto-rows: calc(var(--ancho-columna) * 0.35);
+    gap: var(--hueco);
+  }
+
+  @supports (width: 1cqi) {
+    .rejilla {
+      --ancho-columna: calc((100cqi - (var(--columnas) - 1) * var(--hueco)) / var(--columnas));
+    }
+  }
+
+  .pieza {
+    position: relative;
+    grid-column: var(--col-m);
+    grid-row: var(--fila-m) / span var(--filas-m);
+    overflow: hidden;
+    background: var(--asfalto);
+  }
+
+  @media (min-width: 44rem) {
+    .rejilla {
+      --columnas: 4;
+    }
+
+    .pieza {
+      grid-column: var(--col-d);
+      grid-row: var(--fila-d) / span var(--filas-d);
+    }
+  }
+
+  .pieza :global(img),
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pausa {
+    position: absolute;
+    bottom: 0.6rem;
+    left: 0.6rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(17 18 20 / 0.6);
+    color: var(--hueso);
+    cursor: pointer;
+  }
+
+  .pausa:focus-visible {
+    outline: 2px solid var(--hueso);
+    outline-offset: 2px;
+  }
+
+  .pausa svg {
+    width: 45%;
+  }
+
+  .pausa[data-estado='pausado'] .icono-pausa,
+  .pausa:not([data-estado='pausado']) .icono-play {
+    display: none;
+  }
+</style>
