@@ -1,0 +1,142 @@
+---
+import { burbuja } from '../data/sitio';
+import { enlaceWhatsapp } from '../data/productos';
+import { trazoWhatsapp } from '../lib/iconos';
+---
+
+<!--
+  Burbuja flotante de WhatsApp con la oferta (pedido del cliente). Va fija abajo a la derecha en
+  todas las páginas. Se esconde mientras está en pantalla algo marcado con data-sin-burbuja: los
+  otros botones de WhatsApp (pedir la prenda, hacer parte de la marca) y el pie, para no taparlos.
+-->
+<a class="burbuja" href={enlaceWhatsapp(burbuja.mensaje)} target="_blank" rel="noopener" data-burbuja>
+  <span class="icono">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={trazoWhatsapp}></path></svg>
+  </span>
+  <span class="texto">
+    <span class="antes">{burbuja.antes}</span>{' '}
+    <span class="oferta">{burbuja.oferta}</span>
+    <span class="solo-lector">, escríbenos por WhatsApp</span>
+  </span>
+</a>
+
+<script>
+  const burbuja = document.querySelector<HTMLElement>('[data-burbuja]');
+  const estorbos = document.querySelectorAll('[data-sin-burbuja]');
+
+  if (burbuja && estorbos.length && 'IntersectionObserver' in window) {
+    const enPantalla = new Set<Element>();
+    const observador = new IntersectionObserver((entradas) => {
+      for (const entrada of entradas) {
+        if (entrada.isIntersecting) enPantalla.add(entrada.target);
+        else enPantalla.delete(entrada.target);
+      }
+      burbuja.classList.toggle('escondida', enPantalla.size > 0);
+    });
+    for (const estorbo of estorbos) observador.observe(estorbo);
+  }
+</script>
+
+<style>
+  .burbuja {
+    position: fixed;
+    right: var(--margen);
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    padding: 0.35em 1.2em 0.35em 0.35em;
+    /* Todo va en em: así crece un poco en pantallas grandes y se encoge en celular. */
+    font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 1.0625rem);
+    border-radius: 999px;
+    background: var(--hueso);
+    color: var(--negro);
+    /* El borde negro la separa de las secciones claras; sobre negro resalta el hueso. */
+    box-shadow:
+      0 0 0 2px var(--negro),
+      0 0.6rem 1.6rem rgb(17 18 20 / 0.35);
+    text-decoration: none;
+    animation: llegar 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.8s both;
+    transition:
+      opacity 0.25s,
+      transform 0.25s,
+      visibility 0s;
+  }
+
+  .burbuja:hover .icono {
+    transform: scale(1.06);
+  }
+
+  /* Anillo de foco negro, hueso y negro: se ve igual sobre secciones claras y oscuras. */
+  .burbuja:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--negro),
+      0 0 0 5px var(--hueso),
+      0 0 0 7px var(--negro);
+  }
+
+  .burbuja.escondida {
+    opacity: 0;
+    transform: translateY(1rem);
+    visibility: hidden;
+    transition:
+      opacity 0.25s,
+      transform 0.25s,
+      visibility 0s 0.25s;
+  }
+
+  .icono {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.3em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--negro);
+    color: var(--hueso);
+    transition: transform 0.15s;
+  }
+
+  .icono svg {
+    width: 52%;
+  }
+
+  .texto {
+    display: grid;
+    line-height: 1.1;
+  }
+
+  .antes {
+    font-size: 0.875em;
+    color: var(--tenue-claro);
+  }
+
+  .oferta {
+    font-family: var(--fuente-titular);
+    font-size: 1.5em;
+    letter-spacing: 0.01em;
+  }
+
+  @keyframes llegar {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .burbuja,
+    .burbuja.escondida {
+      animation: none;
+      transform: none;
+    }
+  }
+
+  @media print {
+    .burbuja {
+      display: none;
+    }
+  }
+</style>

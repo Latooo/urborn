@@ -43,6 +43,14 @@ export const universo = [
   { nombre: 'Unknown', texto: 'Lo que todavía no hemos descubierto.', publicado: false },
 ];
 
+// Burbuja flotante de WhatsApp con la oferta (pedido del cliente). Sale en todas las páginas.
+// El mensaje dice que viene de la página para que el cliente sepa a quién darle el descuento.
+export const burbuja = {
+  antes: 'Escribe ahora y obtén un',
+  oferta: '15% de descuento',
+  mensaje: 'Hola URBORN, vengo de la página y quiero mi 15% de descuento.',
+};
+
 // Invitación a hacer parte de la marca (pedido del cliente). Es a donde lleva la R de la barra.
 // El botón abre el WhatsApp de la marca con el mensaje ya escrito.
 export const unete = {

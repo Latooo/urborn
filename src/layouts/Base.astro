@@ -4,6 +4,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/inter/wght-italic.css';
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
+import Burbuja from '../components/Burbuja.astro';
 import fotoHero from '../assets/img/hero-new-collection.jpg';
 import { marca } from '../data/sitio';
 import { ruta } from '../lib/rutas';
@@ -65,6 +66,7 @@ const ocultarEnBuscadores = import.meta.env.PUBLIC_NOINDEX === 'true';
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
     <slot />
+    <Burbuja />
 
     <script>
       // Apariciones al hacer scroll: se oculta solo lo que está por debajo de la pantalla

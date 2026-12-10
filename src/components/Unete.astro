@@ -15,7 +15,7 @@ import { trazoWhatsapp } from '../lib/iconos';
     <h2 class="titulo" id="titulo-unete" data-revelar="mascara"><span>{unete.titulo}</span></h2>
     <p class="invitacion" data-revelar>{unete.texto}</p>
     <p data-revelar>
-      <a class="escribir" href={enlaceWhatsapp(unete.mensaje)} target="_blank" rel="noopener">
+      <a class="escribir" href={enlaceWhatsapp(unete.mensaje)} target="_blank" rel="noopener" data-sin-burbuja>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={trazoWhatsapp}></path></svg>
         {unete.boton}
       </a>
